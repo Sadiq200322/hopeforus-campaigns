@@ -1,6 +1,5 @@
 (function() {
   var KOFI_USER = 'hope1forus';
-  var KOFI_PAGE = 'https://ko-fi.com/' + KOFI_USER;
   var SUPABASE_URL = 'https://dmvldmffdwzgqnjfrrww.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_hSBxsefa3AzA7sLngR07Vw_ruW60q_h';
 
@@ -20,14 +19,9 @@
     return (document.title || '').replace(/\s*[\u2013\-]\s*HopeForUs$/i, '').trim() || 'Campaign';
   }
 
-  function recordIntent(campaignId, title) {
+  function recordIntent() {
+    var campaignId = getCampaignId();
     if (!campaignId) return;
-    var row = {
-      id: 'int_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      campaign_id: campaignId,
-      campaign_title: title || '',
-      created_at: new Date().toISOString()
-    };
     fetch(SUPABASE_URL + '/rest/v1/donation_intents', {
       method: 'POST',
       headers: {
@@ -36,95 +30,77 @@
         'Content-Type': 'application/json',
         Prefer: 'return=minimal'
       },
-      body: JSON.stringify(row)
+      body: JSON.stringify({
+        id: 'int_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        campaign_id: campaignId,
+        campaign_title: getCampaignTitle(),
+        created_at: new Date().toISOString()
+      })
     }).catch(function(){});
   }
 
-  function positionWidget() {
-    var style = document.getElementById('kofiPos');
-    if (!style) {
-      style = document.createElement('style');
-      style.id = 'kofiPos';
-      document.head.appendChild(style);
-    }
-    function place() {
-      var card = document.querySelector('.side .card') || document.querySelector('.card');
-      var bottom = 8, left = 18;
-      if (card) {
-        var r = card.getBoundingClientRect();
-        left = Math.max(8, Math.round(r.left + 6));
-        bottom = Math.max(6, Math.round(window.innerHeight - r.bottom - 18));
+  function killOurs() {
+    var ours = document.getElementById('donateBtn');
+    if (ours) ours.remove();
+  }
+
+  var style = document.getElementById('kofiPos');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'kofiPos';
+    document.head.appendChild(style);
+  }
+
+  function place() {
+    killOurs();
+    var card = document.querySelector('.side .card') || document.querySelector('.card');
+    var bottom = 16, left = 16;
+    if (card) {
+      var r = card.getBoundingClientRect();
+      if (r.width > 0) {
+        left = Math.max(8, Math.round(r.left + 8));
+        bottom = Math.max(8, Math.round(window.innerHeight - r.bottom - 18));
       }
-      style.textContent = '#kofi-widget-overlay, .floatingchat-container, .floatingchat-container-wrap { bottom: ' + bottom + 'px !important; left: ' + left + 'px !important; right: auto !important; top: auto !important; z-index: 70 !important; }';
     }
-    place();
-    if (!window.__kofiPlace) {
-      window.__kofiPlace = 1;
-      window.addEventListener('resize', place);
-      window.addEventListener('scroll', place, {passive:true});
-      setInterval(place, 700);
+    style.textContent =
+      '.floatingchat-container-wrap{display:block!important;visibility:visible!important;opacity:1!important;height:65px!important;width:180px!important;max-width:180px!important;position:fixed!important;z-index:80!important;left:' + left + 'px!important;bottom:' + bottom + 'px!important;right:auto!important;top:auto!important;}' +
+      '.floatingchat-container{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:195px!important;height:100%!important;}' +
+      '.floatingchat-container-wrap-mobi,.floatingchat-container-mobi{display:none!important;}' +
+      '.floating-chat-kofi-popup-iframe{left:' + left + 'px!important;bottom:' + (bottom + 78) + 'px!important;}';
+  }
+
+  function reveal() {
+    var frames = document.querySelectorAll('iframe.floatingchat-container');
+    for (var i = 0; i < frames.length; i++) {
+      var doc;
+      try { doc = frames[i].contentDocument; } catch (e) { continue; }
+      if (!doc) continue;
+      var btn = doc.querySelector('.floatingchat-donate-button');
+      if (!btn) continue;
+      btn.classList.remove('hiddenUntilReady');
+      btn.style.display = 'flex';
+      if (!btn.dataset.logged) {
+        btn.dataset.logged = '1';
+        btn.addEventListener('click', recordIntent);
+      }
     }
-  }
-
-  function widgetOn() {
-    return document.querySelector('#kofi-widget-overlay, .floatingchat-container, .floatingchat-container-wrap, [class*="floatingchat"]');
-  }
-
-  function realButton() {
-    return document.querySelector('.floatingchat-donate-button, .kofi-button, #kofi-widget-overlay button, #kofi-widget-overlay a, .floatingchat-container button, .floatingchat-container a');
-  }
-
-  function openKofi() {
-    recordIntent(getCampaignId(), getCampaignTitle());
-    var real = realButton();
-    if (real) { real.click(); return; }
-    var w = 420, h = 680;
-    var left = Math.max(0, (screen.width - w) / 2);
-    var top = Math.max(0, (screen.height - h) / 2);
-    var pop = window.open(KOFI_PAGE, 'kofi', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top);
-    if (!pop) location.href = KOFI_PAGE;
-  }
-
-  function wireFallback() {
-    var btn = document.getElementById('donateBtn');
-    if (!btn || btn.dataset.wired) return;
-    btn.dataset.wired = '1';
-    btn.addEventListener('click', openKofi);
-  }
-
-  function hideFallback() {
-    if (!widgetOn() && !realButton()) return;
-    document.documentElement.classList.add('kofi-on');
-    var btn = document.getElementById('donateBtn');
-    if (btn) btn.classList.add('hide');
   }
 
   function draw() {
-    if (!window.kofiWidgetOverlay) return;
-    if (!window.__kofiDrawn) {
-      window.kofiWidgetOverlay.draw(KOFI_USER, {
-        type: 'floating-chat',
-        'floating-chat.donateButton.text': 'Donate',
-        'floating-chat.donateButton.background-color': '#7C3AED',
-        'floating-chat.donateButton.text-color': '#ffffff'
-      });
-      window.__kofiDrawn = true;
-    }
-    setTimeout(function() {
-      var btn = realButton();
-      if (btn && !btn.dataset.logged) {
-        btn.dataset.logged = '1';
-        btn.addEventListener('click', function() {
-          recordIntent(getCampaignId(), getCampaignTitle());
-        });
-      }
-      hideFallback();
-    }, 400);
+    if (window.__kofiDrawn || !window.kofiWidgetOverlay) return;
+    window.kofiWidgetOverlay.draw(KOFI_USER, {
+      type: 'floating-chat',
+      'floating-chat.donateButton.text': 'Donate',
+      'floating-chat.donateButton.background-color': '#7C3AED',
+      'floating-chat.donateButton.text-color': '#ffffff'
+    });
+    window.__kofiDrawn = true;
+    place();
+    reveal();
   }
 
-  function loadWidget() {
-    positionWidget();
-    wireFallback();
+  function boot() {
+    place();
     if (window.kofiWidgetOverlay) { draw(); return; }
     var s = document.createElement('script');
     s.src = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
@@ -133,18 +109,8 @@
     document.head.appendChild(s);
   }
 
-  // Start now. Do not wait for window load — Instagram's browser
-  // holds that until every image finishes, so Donate never appeared.
-  loadWidget();
-  document.addEventListener('DOMContentLoaded', wireFallback);
-  var watch = new MutationObserver(function() {
-    wireFallback();
-    hideFallback();
-  });
-  watch.observe(document.documentElement, { childList: true, subtree: true });
-  setInterval(function() {
-    wireFallback();
-    if (window.kofiWidgetOverlay) draw();
-    hideFallback();
-  }, 400);
+  boot();
+  window.addEventListener('resize', place);
+  window.addEventListener('scroll', place, { passive: true });
+  setInterval(function() { place(); if (window.kofiWidgetOverlay) draw(); reveal(); }, 250);
 })();
