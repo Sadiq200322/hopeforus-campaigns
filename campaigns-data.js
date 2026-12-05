@@ -2,7 +2,7 @@ window.SAMPLES = [
   {
     id: "niki-ian-loss",
     title: "Support Niki And Her Boys After The Tragic Loss Of Ian",
-    image: "https://i.yourimageshare.com/E9vPBpDgFc.jpg",
+    image: "https://hopeforus.help/samples/E9vPBpDgFc.jpg",
     raised: 184243,
     goal: 200000,
     donations: 2899,
@@ -29,7 +29,7 @@ window.SAMPLES = [
   {
     id: "neuanfang-brand",
     title: "Gemeinsam stark – für einen Neuanfang nach dem Großbrand",
-    image: "https://i.yourimageshare.com/54oMnEv1An.webp",
+    image: "https://hopeforus.help/samples/54oMnEv1An.webp",
     raised: 171274,
     goal: 200000,
     donations: 2271,
@@ -53,7 +53,7 @@ window.SAMPLES = [
   {
     id: "elena-peter-wedding",
     title: "Elena and Peter's Dream Wedding",
-    image: "https://i.yourimageshare.com/ciLBrLAWbg.webp",
+    image: "https://hopeforus.help/samples/ciLBrLAWbg.webp",
     raised: 13674,
     goal: 16000,
     donations: 634,
@@ -76,7 +76,7 @@ window.SAMPLES = [
   {
     id: "hazel-cancer",
     title: "Hazel's Fight Isn't Over: Support Her Ongoing Treatment",
-    image: "https://i.yourimageshare.com/1Qnek15Lod.webp",
+    image: "https://hopeforus.help/samples/1Qnek15Lod.webp",
     raised: 21572,
     goal: 55000,
     donations: 618,
@@ -99,7 +99,7 @@ window.SAMPLES = [
   {
     id: "emaciated-puppies",
     title: "Help Two Emaciated Puppies Get Urgent Care",
-    image: "https://i.yourimageshare.com/Sw16LqzPSX.jpg",
+    image: "https://hopeforus.help/samples/Sw16LqzPSX.jpg",
     raised: 15368,
     goal: 24000,
     donations: 380,
@@ -122,7 +122,7 @@ window.SAMPLES = [
   {
     id: "heehaw-donkey",
     title: "HeeHaw the donkey",
-    image: "https://i.yourimageshare.com/QV79yOju4R.webp",
+    image: "https://hopeforus.help/samples/QV79yOju4R.webp",
     raised: 167140,
     goal: 30000,
     donations: 2524,
@@ -144,7 +144,7 @@ window.SAMPLES = [
   {
     id: "leo-paws",
     title: "Help Leo Get Back on His Paws",
-    image: "https://i.yourimageshare.com/sdhzXozedS.webp",
+    image: "https://hopeforus.help/samples/sdhzXozedS.webp",
     raised: 3730,
     goal: 4200,
     donations: 77,
@@ -161,7 +161,7 @@ window.SAMPLES = [
   {
     id: "minis-dog-attack",
     title: "Help Minis Recover from Dog Attack",
-    image: "https://i.yourimageshare.com/placeholder.jpg",
+    image: "https://hopeforus.help/samples/placeholder.jpg",
     raised: 1200,
     goal: 5000,
     donations: 20,
