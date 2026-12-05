@@ -78,6 +78,31 @@ export default {
       body: JSON.stringify(gift)
     });
 
+    const campRes = await fetch(
+      SUPABASE_URL + '/rest/v1/campaigns?id=eq.' + encodeURIComponent(campaignId) + '&select=media,raised,donations',
+      { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } }
+    );
+    const camps = await campRes.json().catch(() => []);
+    if (Array.isArray(camps) && camps[0]) {
+      const rec = camps[0];
+      const media = Array.isArray(rec.media) ? rec.media.filter(function (m) { return !(m && m.type === 'gift' && m.id === gift.id); }) : [];
+      media.unshift({ type: 'gift', donor: donor, amount: amount, id: gift.id, note: note });
+      await fetch(SUPABASE_URL + '/rest/v1/campaigns?id=eq.' + encodeURIComponent(campaignId), {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify({
+          media: media,
+          raised: (Number(rec.raised) || 0) + amount,
+          donations: (Number(rec.donations) || 0) + 1
+        })
+      });
+    }
+
     // Optional: delete used intent
     if (intents[0] && intents[0].id) {
       await fetch(SUPABASE_URL + '/rest/v1/donation_intents?id=eq.' + encodeURIComponent(intents[0].id), {
