@@ -92,7 +92,29 @@
   }
   function one(id){
     return fetch(URL+'/rest/v1/campaigns?id=eq.'+encodeURIComponent(id)+'&select=*',{headers:headers()}).then(function(r){
-      return r.json().then(function(data){ if(!r.ok) throw new Error((data&&data.message)||'load failed'); return data&&data[0]?campFrom(data[0]):null; });
+      return r.json().then(function(data){
+        if(!r.ok) throw new Error((data&&data.message)||'load failed');
+        var row=data&&data[0];
+        if(!row) return null;
+        return fetch(URL+'/rest/v1/gifts?campaign_id=eq.'+encodeURIComponent(row.id)+'&select=id,donor,amount,note',{headers:headers()}).then(function(gr){
+          return gr.json().then(function(gifts){
+            if(!gr.ok||!Array.isArray(gifts)||!gifts.length) return campFrom(row);
+            var media=Array.isArray(row.media)?row.media.slice():[];
+            var have={};
+            media.forEach(function(m){ if(m&&m.type==='gift'&&m.id) have[m.id]=1; });
+            var missing=gifts.filter(function(g){ return g&&g.id&&!have[g.id]; });
+            if(!missing.length) return campFrom(row);
+            missing.forEach(function(g){
+              media.unshift({type:'gift',donor:g.donor||'Anonymous',amount:Number(g.amount)||0,id:g.id,note:g.note||''});
+            });
+            var extra=missing.reduce(function(s,g){ return s+(Number(g.amount)||0); },0);
+            row.media=media;
+            row.raised=(Number(row.raised)||0)+extra;
+            row.donations=(Number(row.donations)||0)+missing.length;
+            return update(row.id,{media:media,raised:row.raised,donations:row.donations}).catch(function(){}).then(function(){ return campFrom(row); });
+          });
+        }).catch(function(){ return campFrom(row); });
+      });
     });
   }
   function findOwner(email){
