@@ -7,8 +7,12 @@
     try {
       var params = new URLSearchParams(location.search);
       var id = (params.get('id') || params.get('c') || '').trim();
-      var path = location.pathname.replace(/^\//,'').split('/')[0];
-      if (!id && path && path.length > 3 && path.indexOf('.') < 0) id = path;
+      if (!id) {
+        var parts = location.pathname.replace(/^\//,'').split('/').filter(Boolean);
+        if (parts[0] === 'c' && parts[1]) id = parts[1];
+        else if (parts[0] === 'campaign' && params.get('id')) id = params.get('id');
+        else if (parts[0] && parts[0].length > 3 && parts[0].indexOf('.') < 0 && parts[0] !== 'campaign') id = parts[0];
+      }
       return id || '';
     } catch(e) { return ''; }
   }
