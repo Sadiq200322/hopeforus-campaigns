@@ -8,8 +8,8 @@
 </head>
 <body>
 <div class="box" id="msg">Opening fundraiser…</div>
-<script src="/campaigns-data.js?v=30"></script>
-<script src="/supabase.js?v=30"></script>
+<script src="/campaigns-data.js?v=31"></script>
+<script src="/supabase.js?v=42"></script>
 <script>
 (function(){
   var code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().trim();
@@ -20,6 +20,8 @@
   var KNOWN = {
     'EEPBA7': 'c_mvsfhl1e',
     'EQWGSF': 'c_mvsfhl1e',
+    'E4N3UF': 'c_mwiustkq',
+    '5Y754N': 'c_mvtl8y0q',
     'VY84Q4': 'c_mvs9eg5p'
   };
 
@@ -28,7 +30,6 @@
     var c=(x.code||'').toString().toUpperCase();
     var id=(x.id||'').toString().toUpperCase();
     if(c===code || id===code || (KNOWN[code] && x.id===KNOWN[code])) return true;
-    // Also check media share codes
     var media = x.media || [];
     for(var i=0;i<media.length;i++){
       var m=media[i];
