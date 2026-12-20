@@ -1,1 +1,96 @@
-PLACEHOLDER3
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Campaign – HopeForUs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#7C3AED;--pd:#4C1D95;--pl:#EDE9FE;--ink:#1a1a1a;--line:#e5e5e5;--font:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#f7f7f5;line-height:1.5}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}img{max-width:100%;display:block}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:50}
+.logo{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.logo img{width:26px;height:26px}.back{font-size:.9rem;font-weight:600;color:var(--p)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 180px}
+h1{font-size:1.5rem;font-weight:800;margin:12px 0}
+.hero{border-radius:16px;overflow:hidden;background:#111;aspect-ratio:16/10;margin-bottom:14px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.story{font-size:.98rem;color:#333;line-height:1.65;white-space:pre-wrap}
+.card{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));background:#fff;border-radius:22px;padding:16px 14px 42px;box-shadow:0 14px 40px rgba(0,0,0,.16);z-index:60}
+.raised{font-size:1.1rem;font-weight:800}.raised span{font-weight:600;color:#6b7280;font-size:.95rem}
+.share-float{position:absolute;top:-16px;right:10px;background:#fff;color:#7C3AED;border:none;border-radius:999px;padding:12px 22px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.donate-float{position:absolute;left:8px;bottom:-20px;background:#7C3AED;color:#fff;border:none;border-radius:999px;padding:12px 22px;font-weight:800;text-decoration:none;display:inline-flex;box-shadow:0 10px 24px rgba(124,58,237,.35)}
+.ticker{margin-top:8px;font-size:.85rem;color:#5c5c5c}
+.empty{padding:48px 16px;text-align:center;color:#666}
+</style>
+<script src="/campaigns-data.js?v=31"></script>
+<script src="/supabase.js?v=41"></script>
+<script src="/app.js?v=31"></script>
+<script src="/stripe-donate.js?v=2"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="logo" href="/"><img src="/logo.png" alt="">HopeForUs</a>
+  <a class="back" href="/">← Back</a>
+</header>
+<div class="wrap" id="app"><div class="empty">Loading…</div></div>
+<script>
+(function(){
+  function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function money(n){n=Number(n)||0;return '$'+n.toLocaleString(undefined,{maximumFractionDigits:2});}
+  function idFromUrl(){
+    var p=new URLSearchParams(location.search);
+    var id=(p.get('id')||p.get('c')||'').trim();
+    if(!id){var parts=location.pathname.replace(/^\//,'').split('/').filter(Boolean);if(parts[0]==='c'&&parts[1])id=parts[1];}
+    return id;
+  }
+  var id=idFromUrl();
+  function paint(c){
+    if(!c){document.getElementById('app').innerHTML='<div class="empty">Campaign not found. <a href="/">Home</a></div>';return;}
+    var photos=[];
+    try{
+      var m=c.media;if(typeof m==='string')m=JSON.parse(m);
+      if(Array.isArray(m))photos=m.filter(function(x){return x&&(x.type==='image'||x.url)&&x.type!=='gift';}).map(function(x){return x.url||x;});
+    }catch(e){}
+    if(c.image)photos.unshift(c.image);
+    var img=photos[0]||'';
+    var raised=Number(c.raised)||0, goal=Number(c.goal)||0;
+    var recent='Be the first to donate';
+    document.title=(c.title||'Campaign')+' – HopeForUs';
+    document.getElementById('app').innerHTML=
+      (img?'<div class="hero"><img src="'+esc(img)+'" alt=""></div>':'')+
+      '<h1>'+esc(c.title||'Untitled')+'</h1>'+
+      '<div class="story">'+esc(c.story||'')+'</div>'+
+      '<div class="card">'+
+      '<div class="raised">'+money(raised)+' raised <span>of '+money(goal)+'</span></div>'+
+      '<div class="ticker" id="ticker">'+esc(recent)+'</div>'+
+      '<button type="button" class="share-float" id="shareBtn">Share</button>'+
+      '<a class="donate-float" id="donateBtn" href="javascript:void(0)">Donate</a>'+
+      '</div>';
+    document.getElementById('shareBtn').onclick=function(){
+      var url=location.href;
+      if(navigator.clipboard)navigator.clipboard.writeText(url);
+    };
+    if(window.HFStripeOpen){
+      document.getElementById('donateBtn').onclick=function(e){e.preventDefault();HFStripeOpen();};
+    }
+  }
+  var local=null;
+  try{
+    var list=JSON.parse(localStorage.getItem('hopeforus_campaigns')||'[]')||[];
+    for(var i=0;i<list.length;i++){if(list[i]&&(list[i].id===id||list[i].code===id)){local=list[i];break;}}
+  }catch(e){}
+  if(local)paint(local);
+  if(window.HFDB&&HFDB.one){
+    HFDB.one(id).then(function(c){if(c)paint(c);else if(!local)paint(null);}).catch(function(){if(!local)paint(null);});
+  } else if(!local){
+    fetch('https://dmvldmffdwzgqnjfrrww.supabase.co/rest/v1/campaigns?or=(id.eq.'+encodeURIComponent(id)+',code.eq.'+encodeURIComponent(id)+')&select=*&limit=1',{
+      headers:{apikey:'sb_publishable_hSBxsefa3AzA7sLngR07Vw_ruW60q_h',Authorization:'Bearer sb_publishable_hSBxsefa3AzA7sLngR07Vw_ruW60q_h'}
+    }).then(function(r){return r.json()}).then(function(rows){paint(rows&&rows[0]||null);}).catch(function(){paint(null);});
+  }
+})();
+</script>
+</body>
+</html>
