@@ -1,1 +1,262 @@
-!function(){var t=window.STRIPE_API_URL||"https://stripe-hopeforus.ijogasadiq11.workers.dev",e="sb_publishable_hSBxsefa3AzA7sLngR07Vw_ruW60q_h";function o(t){return document.getElementById(t)}function a(){try{var t=new URLSearchParams(location.search),e=(t.get("id")||t.get("c")||"").trim();if(!e){var o=location.pathname.replace(/^\//,"").split("/").filter(Boolean);"c"===o[0]&&o[1]?e=o[1]:o[0]&&o[0].length>3&&o[0].indexOf(".")<0&&"campaign"!==o[0]&&(e=o[0])}return e||""}catch(t){return""}}function r(){var t=document.querySelector("h1");return t&&t.textContent?t.textContent.trim():(document.title||"").replace(/\s*[–\-]\s*HopeForUs$/i,"").trim()||"Campaign"}function i(t){var e=o("hfStripeErr");e.textContent=t||"",e.style.display=t?"block":"none"}async function n(){i("");var n=Number(o("hfStripeCustom").value),p=(o("hfStripeName").value||"").trim(),l=(o("hfStripeEmail").value||"").trim(),d=(o("hfStripePhone").value||"").trim();if(!n||n<1)i("Enter an amount of at least $1.");else if(n>3e3)i("Maximum $3,000 per donation.");else if(l&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l)){var s=function(){try{return(new URLSearchParams(location.search).get("id")||a()||"").trim()}catch(t){return a()}}(),c=r();!function(t,o){t&&fetch("https://dmvldmffdwzgqnjfrrww.supabase.co/rest/v1/donation_intents",{method:"POST",headers:{apikey:e,Authorization:"Bearer "+e,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id:"int_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),campaign_id:t,campaign_title:o||"",created_at:(new Date).toISOString()})}).catch(function(){})}(s,c);var u=o("hfStripePay");u.disabled=!0,u.textContent="Redirecting…";var f=location.origin+location.pathname+location.search+(location.search?"&":"?")+"donated=1&amount="+encodeURIComponent(String(n));f=f.replace(/\?&/,"?");var h=location.href;try{var m=await fetch(t+"/create-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:n,currency:"usd",name:p||"Anonymous",email:l,phone:d||"",campaign_id:s,campaign_title:c,success_url:f,cancel_url:h})}),b=await m.json().catch(function(){return{}});if(!m.ok||!b.url)throw new Error(b.error||"Payment server error ("+m.status+"). Deploy stripe-hopeforus worker with live secret key.");location.href=b.url}catch(t){var S=t.message||"Payment could not start.";/Failed to fetch|NetworkError|Load failed|fetch/i.test(S)&&(S="Payment server is offline. Deploy the stripe-hopeforus Cloudflare Worker with your live Stripe secret key.");i(S);u.disabled=!1;u.textContent="Continue to pay"}}else i("A valid email is required.")}function p(){!function(){if(!o("hfStripeModal")){var t=document.createElement("style");t.id="hfStripeCss",t.textContent="#hfStripeOverlay{display:none;position:fixed;inset:0;background:rgba(15,15,20,.55);z-index:99990;align-items:flex-end;justify-content:center;padding:0;}#hfStripeOverlay.on{display:flex;}@media(min-width:640px){#hfStripeOverlay{align-items:center;padding:16px;}}#hfStripeModal{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.2);padding:20px 18px 28px;font-family:Inter,system-ui,sans-serif;position:relative;}@media(min-width:640px){#hfStripeModal{border-radius:20px;}}#hfStripeModal h2{font-size:1.2rem;font-weight:800;margin:0 0 4px;}#hfStripeModal .sub{color:#6b7280;font-size:.9rem;margin:0 0 16px;}#hfStripeModal .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}#hfStripeModal .amt{border:1.5px solid #e5e5e5;background:#fff;border-radius:12px;padding:12px 8px;font-weight:800;font-size:1rem;cursor:pointer;}#hfStripeModal .amt.on{border-color:#7C3AED;background:#F5F3FF;color:#4C1D95;}#hfStripeModal label{display:block;font-size:.78rem;font-weight:700;color:#4b5563;margin:10px 0 4px;}#hfStripeModal input{width:100%;box-sizing:border-box;border:1.5px solid #e5e5e5;border-radius:12px;padding:12px 14px;font-size:1rem;font-family:inherit;}#hfStripeModal input:focus{outline:none;border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.15);}#hfStripeModal .row{display:flex;gap:10px;margin-top:16px;}#hfStripeModal .cancel{flex:1;border:1.5px solid #e5e5e5;background:#fff;border-radius:999px;padding:14px;font-weight:700;cursor:pointer;}#hfStripeModal .pay{flex:1.4;border:0;background:#7C3AED;color:#fff;border-radius:999px;padding:14px;font-weight:800;cursor:pointer;}#hfStripeModal .pay:disabled{opacity:.6;cursor:wait;}#hfStripeModal .err{color:#b91c1c;font-size:.85rem;margin-top:10px;display:none;}#hfStripeModal .closeX{position:absolute;top:12px;right:14px;border:0;background:#f3f4f6;width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer;}#hfStripeModal .secure{margin-top:12px;font-size:.75rem;color:#9ca3af;text-align:center;}#hfStripeToast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:120px;background:#111;color:#fff;padding:10px 16px;border-radius:999px;z-index:99999;font-size:.85rem;font-weight:600;}#hfStripeToast.on{display:block;}",document.head.appendChild(t);var e=document.createElement("div");e.id="hfStripeOverlay",e.innerHTML='<div id="hfStripeModal" role="dialog" aria-modal="true"><button type="button" class="closeX" id="hfStripeClose" aria-label="Close">×</button><h2>Donate</h2><p class="sub" id="hfStripeCamp">Support this campaign</p><div class="amounts" id="hfStripeAmts"><button type="button" class="amt" data-a="10">$10</button><button type="button" class="amt on" data-a="25">$25</button><button type="button" class="amt" data-a="50">$50</button><button type="button" class="amt" data-a="100">$100</button><button type="button" class="amt" data-a="150">$150</button><button type="button" class="amt" data-a="0">Other</button></div><label for="hfStripeCustom">Amount (USD)</label><input id="hfStripeCustom" type="number" min="1" max="3000" step="1" value="25" inputmode="decimal"><label for="hfStripeName">Your name</label><input id="hfStripeName" type="text" placeholder="Name on donation" autocomplete="name"><label for="hfStripeEmail">Email <span style="color:#b91c1c">*</span></label><input id="hfStripeEmail" type="email" placeholder="you@email.com" required autocomplete="email"><label for="hfStripePhone">Phone <span style="font-weight:500;color:#9ca3af">(optional)</span></label><input id="hfStripePhone" type="tel" placeholder="+1 …" autocomplete="tel"><p class="err" id="hfStripeErr"></p><div class="row"><button type="button" class="cancel" id="hfStripeCancel">Cancel</button><button type="button" class="pay" id="hfStripePay">Continue to pay</button></div><p class="secure">Secure card payment · Powered by Stripe</p></div>',document.body.appendChild(e);var a=document.createElement("div");a.id="hfStripeToast",document.body.appendChild(a),o("hfStripeClose").onclick=i,o("hfStripeCancel").onclick=i,e.addEventListener("click",function(t){t.target===e&&i()});var r=o("hfStripeAmts");r.addEventListener("click",function(t){var e=t.target.closest(".amt");if(e){r.querySelectorAll(".amt").forEach(function(t){t.classList.remove("on")}),e.classList.add("on");var a=Number(e.getAttribute("data-a"))||0;a>0?o("hfStripeCustom").value=String(a):o("hfStripeCustom").focus()}}),o("hfStripeCustom").addEventListener("input",function(){r.querySelectorAll(".amt").forEach(function(t){t.classList.remove("on")})}),o("hfStripePay").onclick=n}function i(){e.classList.remove("on")}}(),o("hfStripeCamp").textContent=r()||"Support this campaign",i(""),o("hfStripeOverlay").classList.add("on")}function l(){var t=o("donateBtn");t&&!t.__stripeBound&&(t.__stripeBound=!0,t.setAttribute("href","javascript:void(0)"),t.removeAttribute("target"),t.addEventListener("click",function(t){t.preventDefault(),p()}))}function d(){try{var t=new URLSearchParams(location.search);if("1"!==t.get("donated"))return;if(a="Thank you! Your donation is processing.",(r=o("hfStripeToast"))&&(r.textContent=a,r.classList.add("on"),setTimeout(function(){r.classList.remove("on")},2500)),window.history&&history.replaceState){t.delete("donated"),t.delete("amount");var e=t.toString();history.replaceState({},"",location.pathname+(e?"?"+e:"")+location.hash)}}catch(t){}var a,r}function s(){l(),d()}window.HFStripeOpen=p,"loading"===document.readyState?document.addEventListener("DOMContentLoaded",s):s(),setInterval(l,800)}();
+!function(){
+  var API = window.STRIPE_API_URL || "https://stripe-hopeforus.ijogasadiq11.workers.dev";
+  var SB = "sb_publishable_hSBxsefa3AzA7sLngR07Vw_ruW60q_h";
+  var PRESETS = [1000,750,500,300,200,100];
+  function $(id){ return document.getElementById(id); }
+  function campaignId(){
+    try {
+      var q = new URLSearchParams(location.search);
+      var id = (q.get("id") || q.get("c") || "").trim();
+      if (id) return id;
+      var parts = location.pathname.replace(/^\//,"").split("/").filter(Boolean);
+      if (parts[0] === "c" && parts[1]) return parts[1];
+      if (parts[0] && parts[0].length > 3 && parts[0].indexOf(".") < 0 && parts[0] !== "campaign") return parts[0];
+      return "";
+    } catch (e) { return ""; }
+  }
+  function campaignTitle(){
+    var h = document.querySelector("h1");
+    if (h && h.textContent) return h.textContent.trim();
+    return (document.title || "").replace(/\s*[–\-]\s*HopeForUs$/i,"").trim() || "Campaign";
+  }
+  function money(n){ return (Math.round(n * 100) / 100).toFixed(2); }
+  function showErr(msg){
+    var e = $("hfStripeErr");
+    if (!e) return;
+    e.textContent = msg || "";
+    e.style.display = msg ? "block" : "none";
+  }
+  function tipPercent(){
+    var r = $("hfTip");
+    return r ? Number(r.value) || 0 : 0;
+  }
+  function donationAmount(){
+    var n = Number(($("hfAmt").value || "").replace(/[^0-9.]/g,""));
+    return isFinite(n) ? n : 0;
+  }
+  function refreshTotals(){
+    var amt = donationAmount();
+    var tip = Math.round(amt * tipPercent()) / 100;
+    var total = amt + tip;
+    var lab = $("hfTipLab");
+    if (lab) lab.textContent = tipPercent().toFixed(1).replace(/\.0$/,"") + "%";
+    var pay = $("hfStripePay");
+    if (pay && !pay.disabled) pay.textContent = amt >= 1 ? ("Donate $" + money(total)) : "Donate";
+    var big = $("hfAmtBig");
+    if (big) big.textContent = amt ? money(amt).replace(/\.00$/,"") : "";
+  }
+  function paintRing(){
+    var ring = $("hfRing");
+    if (!ring) return;
+    var bar = document.querySelector("[class*='progress'], .ring, .pct");
+    var pct = 0;
+    var node = document.body.innerText.match(/(\d{1,3})%/);
+    if (node) pct = Math.min(100, Number(node[1]) || 0);
+    ring.style.setProperty("--p", pct);
+    var t = $("hfRingTxt");
+    if (t) t.textContent = pct + "%";
+  }
+  async function pay(){
+    showErr("");
+    var amt = donationAmount();
+    var email = ($("hfEmail").value || "").trim();
+    var first = ($("hfFirst").value || "").trim();
+    var last = ($("hfLast").value || "").trim();
+    var phone = ($("hfPhone").value || "").trim();
+    var name = (first + " " + last).trim() || "Anonymous";
+    if (!amt || amt < 1) return showErr("Enter at least $1.");
+    if (amt > 3000) return showErr("Maximum $3,000 per donation.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("A valid email is required.");
+    var tip = Math.round(amt * tipPercent()) / 100;
+    var total = Math.round((amt + tip) * 100) / 100;
+    var id = campaignId();
+    var title = campaignTitle();
+    if (id) {
+      fetch("https://dmvldmffdwzgqnjfrrww.supabase.co/rest/v1/donation_intents", {
+        method: "POST",
+        headers: { apikey: SB, Authorization: "Bearer " + SB, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ id: "int_" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), campaign_id: id, campaign_title: title, created_at: new Date().toISOString() })
+      }).catch(function(){});
+    }
+    var btn = $("hfStripePay");
+    btn.disabled = true;
+    btn.textContent = "Opening secure checkout…";
+    var success = location.origin + location.pathname + location.search + (location.search ? "&" : "?") + "donated=1&amount=" + encodeURIComponent(String(amt));
+    success = success.replace("?&","?");
+    try {
+      var res = await fetch(API + "/create-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: total,
+          donation: amt,
+          tip: tip,
+          currency: "usd",
+          name: name,
+          email: email,
+          phone: phone,
+          campaign_id: id,
+          campaign_title: title,
+          success_url: success,
+          cancel_url: location.href
+        })
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if (!res.ok || !data.url) throw new Error(data.error || ("Payment server error (" + res.status + ")."));
+      location.href = data.url;
+    } catch (err) {
+      var msg = (err && err.message) || "Payment could not start.";
+      if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(msg)) msg = "Payment server is offline.";
+      showErr(msg);
+      btn.disabled = false;
+      refreshTotals();
+    }
+  }
+  function ensure(){
+    if ($("hfStripeModal")) return;
+    var css = document.createElement("style");
+    css.id = "hfStripeCss";
+    css.textContent = [
+      "#hfStripeOverlay{display:none;position:fixed;inset:0;z-index:99990;background:rgba(20,24,20,.45);align-items:flex-end;justify-content:center;}",
+      "#hfStripeOverlay.on{display:flex;}",
+      "#hfStripeOverlay.on #hfStripeModal{animation:hfUp .28s ease;}",
+      "@keyframes hfUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}",
+      "@media(min-width:720px){#hfStripeOverlay{align-items:center;padding:24px;}#hfStripeModal{border-radius:16px!important;max-width:460px;box-shadow:0 18px 60px rgba(0,0,0,.22);}}",
+      "@media(min-width:1100px){#hfStripeModal{max-width:480px;}}",
+      "#hfStripeModal{width:100%;max-width:480px;max-height:94vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;font-family:Inter,system-ui,-apple-system,sans-serif;color:#1a1a1a;padding:18px 18px 22px;-webkit-overflow-scrolling:touch;}",
+      "#hfStripeModal .top{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}",
+      "#hfRing{--p:0;width:52px;height:52px;border-radius:50%;background:conic-gradient(#00a86b calc(var(--p)*1%),#e6e6e6 0);display:grid;place-items:center;flex:0 0 auto;}",
+      "#hfRing span{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;}",
+      "#hfStripeModal h2{font-size:1.25rem;line-height:1.2;margin:0 0 4px;font-weight:800;letter-spacing:-.02em;}",
+      "#hfStripeModal .sub{margin:0;color:#5c5c5c;font-size:.9rem;}",
+      "#hfStripeModal .lbl{font-size:.82rem;font-weight:700;margin:8px 0 8px;}",
+      ".chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}",
+      "@media(min-width:400px){.chips{grid-template-columns:repeat(6,1fr);}}",
+      ".chip{border:1px solid #d9d9d9;background:#fff;border-radius:8px;padding:10px 4px;font-weight:700;font-size:.92rem;cursor:pointer;}",
+      ".chip.on{border-color:#00a86b;box-shadow:0 0 0 1px #00a86b;position:relative;}",
+      ".chip.on:after{content:'SUGGESTED';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);background:#e8f7ef;color:#067a45;font-size:8px;font-weight:800;letter-spacing:.04em;padding:1px 4px;border-radius:4px;white-space:nowrap;}",
+      ".amtbox{margin-top:14px;border:1px solid #cfcfcf;border-radius:10px;display:flex;align-items:center;padding:8px 14px;min-height:72px;}",
+      ".amtbox .cur{color:#888;font-weight:700;line-height:1.1;}",
+      ".amtbox .cur small{display:block;font-weight:600;font-size:11px;}",
+      ".amtbox input{border:0;flex:1;text-align:right;font-size:2rem;font-weight:700;width:100%;outline:none;font-family:inherit;}",
+      ".ticker{display:flex;align-items:center;gap:8px;margin:12px 0;color:#444;font-size:.9rem;}",
+      ".ticker button{margin-left:auto;border:0;background:transparent;font-size:18px;cursor:pointer;color:#888;}",
+      ".tip h3{font-size:1rem;margin:8px 0 4px;}",
+      ".tip p{margin:0 0 8px;color:#666;font-size:.82rem;line-height:1.35;}",
+      ".tiprow{display:flex;justify-content:flex-end;font-weight:800;color:#222;}",
+      "input[type=range]{width:100%;accent-color:#767676;}",
+      ".payhead{font-weight:800;margin:14px 0 8px;}",
+      ".method{border:1px solid #ddd;border-radius:10px;overflow:hidden;}",
+      ".method label.opt{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #eee;cursor:pointer;font-weight:600;}",
+      ".method label.opt:first-child{border-top:0;}",
+      ".fields{padding:0 12px 12px;display:grid;gap:8px;}",
+      ".fields input{width:100%;box-sizing:border-box;border:1px solid #d5d5d5;border-radius:8px;padding:12px;font-size:16px;font-family:inherit;}",
+      ".fields .split{display:grid;grid-template-columns:1fr 1fr;gap:8px;}",
+      ".cardnote{font-size:.78rem;color:#666;padding:0 2px 4px;}",
+      "#hfStripeErr{color:#b42318;font-size:.85rem;margin:8px 0 0;display:none;}",
+      "#hfStripePay{width:100%;margin-top:14px;border:0;background:#00a86b;color:#fff;border-radius:999px;padding:14px;font-size:1.05rem;font-weight:800;cursor:pointer;}",
+      "#hfStripePay:disabled{opacity:.65;}",
+      ".secure{text-align:center;color:#8a8a8a;font-size:.75rem;margin:8px 0 0;}",
+      "#hfStripeClose{position:sticky;top:0;float:right;border:0;background:#f2f2f2;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;}",
+      "#hfStripeToast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#111;color:#fff;padding:10px 16px;border-radius:999px;z-index:99999;font-weight:600;}",
+      "#hfStripeToast.on{display:block;}"
+    ].join("");
+    document.head.appendChild(css);
+    var wrap = document.createElement("div");
+    wrap.id = "hfStripeOverlay";
+    wrap.innerHTML = ''
+      + '<div id="hfStripeModal" role="dialog" aria-modal="true">'
+      + '<button type="button" id="hfStripeClose" aria-label="Close">×</button>'
+      + '<div class="top"><div id="hfRing"><span id="hfRingTxt">0%</span></div><div><h2 id="hfStripeCamp">Support this fundraiser</h2><p class="sub" id="hfLeft">Every gift helps.</p></div></div>'
+      + '<div class="lbl">Enter your donation</div>'
+      + '<div class="chips" id="hfChips"></div>'
+      + '<div class="amtbox"><div class="cur">$<small>USD</small></div><input id="hfAmt" inputmode="decimal" placeholder="0.00" aria-label="Donation amount"><span id="hfAmtBig" hidden></span></div>'
+      + '<div class="ticker"><span>♡</span><span id="hfTicker">Be the next to donate</span><button type="button" id="hfTickX" aria-label="Dismiss">×</button></div>'
+      + '<div class="tip"><h3>Optional tip</h3><p>HopeForUs keeps a 0% platform fee. A tip is optional and helps cover card fees.</p><div class="tiprow"><span id="hfTipLab">0%</span></div><input id="hfTip" type="range" min="0" max="20" step="0.5" value="0"></div>'
+      + '<div class="payhead">Your details</div>'
+      + '<div class="method"><div class="fields">'
+      + '<input id="hfEmail" type="email" placeholder="Email address" autocomplete="email" required>'
+      + '<div class="split"><input id="hfFirst" placeholder="First name" autocomplete="given-name"><input id="hfLast" placeholder="Last name" autocomplete="family-name"></div>'
+      + '<input id="hfPhone" type="tel" placeholder="Phone (optional)" autocomplete="tel">'
+      + '<p class="cardnote">Card number is entered on the next screen — Stripe, not this page. Visa, Mastercard, and debit.</p>'
+      + '</div></div>'
+      + '<p id="hfStripeErr"></p>'
+      + '<button type="button" id="hfStripePay">Donate</button>'
+      + '<p class="secure">Secure checkout · Powered by Stripe</p>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    var chips = $("hfChips");
+    PRESETS.forEach(function(n, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (n === 100 ? " on" : "");
+      b.textContent = "$" + n.toLocaleString();
+      b.setAttribute("data-a", String(n));
+      if (n === 100) b.setAttribute("data-sug", "1");
+      chips.appendChild(b);
+    });
+    chips.addEventListener("click", function(ev){
+      var b = ev.target.closest(".chip");
+      if (!b) return;
+      chips.querySelectorAll(".chip").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      $("hfAmt").value = b.getAttribute("data-a");
+      refreshTotals();
+    });
+    $("hfAmt").addEventListener("input", function(){
+      var v = donationAmount();
+      chips.querySelectorAll(".chip").forEach(function(x){
+        x.classList.toggle("on", Number(x.getAttribute("data-a")) === v);
+      });
+      refreshTotals();
+    });
+    $("hfTip").addEventListener("input", refreshTotals);
+    $("hfStripePay").onclick = pay;
+    function close(){ wrap.classList.remove("on"); }
+    $("hfStripeClose").onclick = close;
+    wrap.addEventListener("click", function(ev){ if (ev.target === wrap) close(); });
+    var tx = $("hfTickX");
+    if (tx) tx.onclick = function(){ var t = document.querySelector("#hfStripeModal .ticker"); if (t) t.style.display = "none"; };
+    var toast = document.createElement("div");
+    toast.id = "hfStripeToast";
+    document.body.appendChild(toast);
+  }
+  function openSheet(){
+    ensure();
+    $("hfStripeCamp").textContent = campaignTitle() || "Support this fundraiser";
+    var goal = document.body.innerText.match(/\$[\d,.]+/);
+    paintRing();
+    if (!$("hfAmt").value) { $("hfAmt").value = "100"; }
+    showErr("");
+    refreshTotals();
+    $("hfStripeOverlay").classList.add("on");
+    setTimeout(function(){ try { $("hfAmt").focus(); } catch(e){} }, 50);
+  }
+  function bind(){
+    var btn = $("donateBtn");
+    if (!btn || btn.__stripeBound) return;
+    btn.__stripeBound = true;
+    btn.setAttribute("href", "javascript:void(0)");
+    btn.removeAttribute("target");
+    btn.addEventListener("click", function(ev){ ev.preventDefault(); openSheet(); });
+  }
+  function thanks(){
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get("donated") !== "1") return;
+      ensure();
+      var toast = $("hfStripeToast");
+      toast.textContent = "Thank you. Your donation is processing.";
+      toast.classList.add("on");
+      setTimeout(function(){ toast.classList.remove("on"); }, 2800);
+      q.delete("donated"); q.delete("amount");
+      var s = q.toString();
+      if (history.replaceState) history.replaceState({}, "", location.pathname + (s ? "?" + s : "") + location.hash);
+    } catch (e) {}
+  }
+  function boot(){ bind(); thanks(); }
+  window.HFStripeOpen = openSheet;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  setInterval(bind, 800);
+}();
